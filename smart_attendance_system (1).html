@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Attendance System</title>
+<style>
+:root{--navy:#102342;--blue:#246bfd;--cyan:#21c6e8;--bg:#f4f7fc;--text:#18243b;--muted:#71809a;--green:#16a36a;--red:#e34d59}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(120deg,#102342,#1d4fa8);color:white;padding:24px 5%;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}.logo{width:50px;height:50px;border-radius:14px;background:#fff;color:#246bfd;display:grid;place-items:center;font-weight:900;font-size:24px}
+h1{font-size:clamp(22px,3vw,30px);margin:0 0 5px}.subtitle{margin:0;color:#d6e5ff;font-size:14px}
+main{max-width:1100px;margin:26px auto;padding:0 18px}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.datebox{background:white;border:1px solid #e1e8f2;border-radius:12px;padding:10px 14px;display:flex;align-items:center;gap:10px}
+input,button{font:inherit}input[type=date],input[type=text]{border:1px solid #dce4ef;border-radius:9px;padding:10px;background:white;color:var(--text)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.card{background:white;border:1px solid #e5ebf4;border-radius:16px;padding:18px;box-shadow:0 5px 18px #18365a08}
+.card .label{font-size:13px;color:var(--muted);margin-bottom:9px}.card .number{font-size:28px;font-weight:800}.card .hint{font-size:12px;color:var(--muted);margin-top:6px}
+.panel{background:white;border:1px solid #e5ebf4;border-radius:16px;overflow:hidden;box-shadow:0 5px 18px #18365a08}
+.panelhead{padding:18px 20px;border-bottom:1px solid #edf1f7;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.panelhead h2{margin:0;font-size:19px}.tools{display:flex;gap:9px;flex-wrap:wrap}
+button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;cursor:pointer;transition:.15s}
+button:hover{filter:brightness(.96);transform:translateY(-1px)}
+.primary{background:var(--blue);color:white}.soft{background:#edf3ff;color:#2457b8}.success{background:#e5f7ef;color:#138456}.danger{background:#fff0f1;color:#c83948}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;padding:14px 20px;background:#fbfcff;border-bottom:1px solid #edf1f7}
+.addrow input{flex:1;min-width:160px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px 20px;border-bottom:1px solid #edf1f7;font-size:14px}th{background:#fbfcff;color:#72809a;font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+.student{display:flex;align-items:center;gap:11px;font-weight:700}.avatar{width:34px;height:34px;border-radius:50%;background:#e9f0ff;color:#2457b8;display:grid;place-items:center;font-weight:800}
+.status{font-size:12px;font-weight:800;border-radius:20px;padding:6px 10px;display:inline-block}.present{background:#e5f7ef;color:#138456}.absent{background:#fff0f1;color:#c83948}.unmarked{background:#edf1f7;color:#64748b}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.actions button{padding:7px 10px;font-size:12px}
+.empty{text-align:center;padding:30px;color:var(--muted)}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.notice{margin:0 20px 15px;color:var(--muted);font-size:12px}
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){header{padding:20px}.cards{gap:9px}.card{padding:14px}.card .number{font-size:24px}th,td{padding:12px 10px}.panelhead{padding:15px}.tablewrap{overflow-x:auto}table{min-width:600px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">CS</div><div><h1>Smart Attendance System</h1><p class="subtitle">Computer Science Project • Student Attendance Dashboard</p></div></div>
+  <div style="font-size:13px;color:#d6e5ff">Welcome, Teacher</div>
+</header>
+<main>
+  <div class="topline">
+    <div><strong>Attendance Overview</strong><div style="color:var(--muted);font-size:13px;margin-top:4px">Manage your classroom attendance</div></div>
+    <div class="datebox"><label for="attendanceDate">Attendance date</label><input id="attendanceDate" type="date"></div>
+  </div>
+  <section class="cards">
+    <div class="card"><div class="label">Total Students</div><div class="number" id="total">3</div><div class="hint">Registered students</div></div>
+    <div class="card"><div class="label">Present</div><div class="number" id="presentCount" style="color:var(--green)">0</div><div class="hint">Marked present today</div></div>
+    <div class="card"><div class="label">Absent</div><div class="number" id="absentCount" style="color:var(--red)">0</div><div class="hint">Marked absent today</div></div>
+    <div class="card"><div class="label">Attendance Rate</div><div class="number" id="rate">0%</div><div class="hint">Of registered students</div></div>
+  </section>
+
+  <section class="panel">
+    <div class="panelhead">
+      <h2>Student Attendance</h2>
+      <div class="tools">
+        <input type="text" id="search" placeholder="Search student..." aria-label="Search student">
+        <button class="soft" id="allPresent">Mark All Present</button>
+        <button class="primary" id="export">Export CSV</button>
+      </div>
+    </div>
+    <div class="addrow">
+      <input type="text" id="newStudent" placeholder="Enter student name">
+      <button class="primary" id="addStudent">+ Add Student</button>
+    </div>
+    <p class="notice">Choose Present or Absent for each student. Your attendance is saved on this browser.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Student</th><th>Roll No.</th><th>Status</th><th>Mark Attendance</th></tr></thead>
+        <tbody id="studentRows"></tbody>
+      </table>
+    </div>
+    <div id="empty" class="empty" style="display:none">No students match your search.</div>
+  </section>
+  <footer>Smart Attendance System • Made for a Computer Science project</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const today = new Date();
+const localDate = new Date(today.getTime()-today.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$('attendanceDate').value = localDate;
+let students = JSON.parse(localStorage.getItem('smartAttendanceStudents') || 'null') || [
+  {id:1,name:'Komal'}, {id:2,name:'Aneesha'}, {id:3,name:'Vaishnavi'}
+];
+let nextId = Math.max(0,...students.map(s=>s.id))+1;
+let attendance = JSON.parse(localStorage.getItem('smartAttendanceRecords') || '{}');
+function dateKey(){return $('attendanceDate').value || localDate}
+function dayRecord(){if(!attendance[dateKey()]) attendance[dateKey()]={};return attendance[dateKey()]}
+function save(){localStorage.setItem('smartAttendanceStudents',JSON.stringify(students));localStorage.setItem('smartAttendanceRecords',JSON.stringify(attendance))}
+function statusOf(id){return dayRecord()[id] || 'unmarked'}
+function initials(name){return name.trim().split(/\s+/).map(x=>x[0]).join('').slice(0,2).toUpperCase()}
+function setStatus(id,status){dayRecord()[id]=status;save();render()}
+function render(){
+  const query=$('search').value.trim().toLowerCase();
+  const filtered=students.filter(s=>s.name.toLowerCase().includes(query));
+  $('studentRows').innerHTML='';
+  $('empty').style.display=filtered.length?'none':'block';
+  filtered.forEach((s,index)=>{
+    const status=statusOf(s.id);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><div class="student"><div class="avatar">${initials(s.name)}</div><span></span></div></td>
+      <td></td><td><span class="status ${status}">${status==='unmarked'?'Not Marked':status[0].toUpperCase()+status.slice(1)}</span></td>
+      <td><div class="actions"><button class="success" data-action="present">Present</button><button class="danger" data-action="absent">Absent</button></div></td>`;
+    tr.querySelector('.student span').textContent=s.name;
+    tr.children[1].textContent=String(index+1).padStart(2,'0');
+    tr.querySelector('[data-action="present"]').addEventListener('click',()=>setStatus(s.id,'present'));
+    tr.querySelector('[data-action="absent"]').addEventListener('click',()=>setStatus(s.id,'absent'));
+    $('studentRows').appendChild(tr);
+  });
+  const present=students.filter(s=>statusOf(s.id)==='present').length;
+  const absent=students.filter(s=>statusOf(s.id)==='absent').length;
+  $('total').textContent=students.length;$('presentCount').textContent=present;$('absentCount').textContent=absent;
+  $('rate').textContent=(students.length?Math.round(present/students.length*100):0)+'%';
+}
+$('addStudent').addEventListener('click',()=>{
+  const name=$('newStudent').value.trim();
+  if(!name){alert('Please enter a student name.');return}
+  if(students.some(s=>s.name.toLowerCase()===name.toLowerCase())){alert('This student is already registered.');return}
+  students.push({id:nextId++,name});$('newStudent').value='';save();render();
+});
+$('newStudent').addEventListener('keydown',e=>{if(e.key==='Enter')$('addStudent').click()});
+$('allPresent').addEventListener('click',()=>{students.forEach(s=>dayRecord()[s.id]='present');save();render()});
+$('search').addEventListener('input',render);
+$('attendanceDate').addEventListener('change',render);
+$('export').addEventListener('click',()=>{
+  const rows=[['Date','Roll No.','Student Name','Status'],...students.map((s,i)=>[dateKey(),String(i+1).padStart(2,'0'),s.name,statusOf(s.id)==='unmarked'?'Not Marked':statusOf(s.id)])];
+  const csv=rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='attendance-'+dateKey()+'.csv';a.click();URL.revokeObjectURL(url);
+});
+render();
+</script>
+</body>
+</html>
